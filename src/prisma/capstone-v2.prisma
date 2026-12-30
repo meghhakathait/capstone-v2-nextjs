@@ -1,0 +1,137 @@
+// use prisma-8
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH_ON_DELIVERY
+  ONLINE
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique
+  name       String
+  password   String
+  role       Role     @default(CUSTOMER)
+  cart       Cart?
+  orders     Order[]
+  createdAt  TimestamptzString @default(now())
+  updatedAt  temporal.UpdatedAtString
+}
+
+model Category {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  slug      String     @unique
+  product   Product[]
+}
+
+model Product {
+  id           Int       @id @default(autoincrement())
+  name         String    
+  description  String
+  price        Float
+  imageUrl     String
+  inStock      Boolean   @default(true)
+  category     Category  @relation(fields:[categoryId], references:[id])
+  categoryId   Int
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+  createdAt    TimestamptzString @default(now())
+  updatedAt    temporal.UpdatedAtString
+}
+
+model Cart {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields:[userId], references:[id]) 
+  userId    Int      @unique
+  items     CartItem[]
+}
+
+model CartItem {
+  id         Int      @id @default(autoincrement())
+  cart       Cart     @relation(fields:[cartId], references:[id])
+  cartId     Int 
+  product    Product  @relation(fields:[productId], references:[id])
+  productId  Int
+  quantity   Int      @default(1)
+}
+
+model Wishlist {
+  id        Int              @id @default(autoincrement())
+  user      User             @relation(fields:[userId], references:[id]) 
+  userId    Int      
+  items     WishlistItem[]
+}
+
+
+model WishlistItem {
+  id             Int          @id @default(autoincrement())
+  wishlist       Wishlist     @relation(fields:[wishlistId], references:[id])
+  wishlistId     Int 
+  product        Product      @relation(fields:[productId], references:[id])
+  productId      Int
+}
+
+
+model Address {
+  id          Int       @id @default(autoincrement())
+  user        User      @relation(fields:[userId], references:[id]) 
+  userId      Int      
+  fullName    String
+  line1       String
+  line2       String?
+  city        String
+  state       String
+  postalCode  String
+  phone       String
+}
+
+model Order {
+  id                Int              @id @default(autoincrement())
+  user              User             @relation(fields:[userId], references:[id]) 
+  userId            Int    
+  total             Float
+  status            OrderStatus      @default(PENDING)
+  addressText       String        
+  paymentMethod     PaymentMethod    @default(CASH_ON_DELIVERY)
+  razorpayOrderId   String?  @unique
+  razorpayPaymentId String? @unique
+  orderItems        OrderItem[] 
+  createdAt         TimestamptzString @default(now())
+  updatedAt         temporal.UpdatedAtString
+}
+
+model OrderItem {
+  id          Int        @id @default(autoincrement())
+  order       Order      @relation(fields:[orderId], references:[id]) 
+  orderId     Int        
+  product     Product    @relation(fields:[productId], references:[id]) 
+  productId   Int
+  quantity    Int
+  price       Float
+}
+
+model  SliderItem{
+  id            Int       @id @default(autoincrement()) 
+  title         String  
+  description   String
+  imageUrl      String
+  cta           String 
+  order         Int       
+  endDate       TimestamptzString
+  isActive      Boolean @default(true)
+  createdAt     TimestamptzString @default(now())
+  updatedAt     temporal.UpdatedAtString  
+}
